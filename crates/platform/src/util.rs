@@ -245,16 +245,6 @@ pub fn reveal(path: &str) {
     run("explorer.exe", &format!("/select,\"{path}\""), false);
 }
 
-/// Windows' own show-desktop, the same as the button at the end of the taskbar.
-pub fn show_desktop() {
-    use windows::Win32::System::Com::{CoCreateInstance, CLSCTX_ALL};
-    unsafe {
-        if let Ok(s) = CoCreateInstance::<_, IShellDispatch4>(&Shell, None, CLSCTX_ALL) {
-            let _ = s.ToggleDesktop();
-        }
-    }
-}
-
 /// Ask Windows for the right to bring a window forward. It is granted to whoever sent the last input.
 pub fn earn_foreground() {
     unsafe {
