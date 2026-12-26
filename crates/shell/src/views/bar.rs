@@ -440,17 +440,14 @@ fn island(f: &mut Flow, st: &State, ctx: Ctx, i: Island) {
             return;
         }
         Island::Desktop => {
-            // The last thing on the right: what the end of the taskbar used to do.
-            f.gap(8.0);
-            let from = f.x;
-            f.icon(g::SCREEN, 15.0, c.text);
-            f.gap(8.0);
-            let r = rect(from, 4.0, f.x - from, f.h - 8.0);
+            // A strip at the edge, nothing to aim at: the pointer finds it by the corner.
+            f.x = crate::layout::EDGE_W;
             if let Some(ui) = &mut f.ui {
-                let s = ui.spot(r, tr("Show desktop"), 16.0, Act::ShowDesktop);
+                let a = ui.p.area();
+                let s = ui.spot(a, tr("Show desktop"), 16.0, Act::ShowDesktop);
                 s.detail = tr("Show desktop").to_string();
             }
-            f.gap(4.0);
+            return;
         }
         _ => {}
     }

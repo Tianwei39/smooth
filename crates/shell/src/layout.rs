@@ -10,6 +10,9 @@ use std::cmp::Ordering;
 
 pub const GAP: f32 = 8.0;
 pub const MARGIN: f32 = 8.0;
+/// The strip at the right edge that shows the desktop, as Windows' own button does.
+pub const EDGE_W: f32 = 16.0;
+pub const EDGE_H: f32 = 56.0;
 /// The strip kept free for the bar.
 pub const STRIP: f32 = bar::PILL_H + MARGIN * 2.0 - 4.0;
 
@@ -18,7 +21,8 @@ pub const STRIP: f32 = bar::PILL_H + MARGIN * 2.0 - 4.0;
 pub fn islands(st: &State, sh: &Shared, ctx: &mut Ctx, grown: Option<(Island, (f32, f32))>) -> Vec<(Island, Rect)> {
     let order = &st.cfg.bar.order;
     let mid = order.iter().position(|i| *i == Island::Pill).unwrap_or(0);
-    let mut items: Vec<_> = order.iter().map(|i| Item { kind: *i, w: if *i == Island::Apps { 0.0 } else { bar::size(st, sh, *ctx, *i).0 } }).collect();
+    let strip = order.contains(&Island::Desktop);
+    let mut items: Vec<_> = order.iter().filter(|i| **i != Island::Desktop).map(|i| Item { kind: *i, w: if *i == Island::Apps { 0.0 } else { bar::size(st, sh, *ctx, *i).0 } }).collect();
     // Keep the user's position in the order even when all favourite apps are closed.
     items.retain(|i| i.kind != Island::Tray || i.w > 0.0);
     // The apps take what the others leave.
@@ -49,9 +53,17 @@ pub fn islands(st: &State, sh: &Shared, ctx: &mut Ctx, grown: Option<(Island, (f
         };
         placed = grow(&placed, i, s.0, hold, ctx.w, GAP, MARGIN);
     }
+    if strip {
+        placed.push(Placed { kind: Island::Desktop, x: ctx.w - EDGE_W, w: EDGE_W });
+    }
     let bottom = st.cfg.bar.edge == Edge::Bottom;
     let line = if bottom { ctx.h - MARGIN - bar::PILL_H / 2.0 } else { MARGIN + bar::PILL_H / 2.0 };
     let place = |p: Placed<Island>| {
+        if p.kind == Island::Desktop {
+            // Windows keeps its show-desktop button in the last corner of the bar. So does this:
+            // the pointer reaches the strip by running into the edge, not by aiming at it.
+            return (p.kind, rect(ctx.w - EDGE_W, ctx.h - EDGE_H, EDGE_W, EDGE_H));
+        }
         let rest = if p.kind == Island::Pill { bar::PILL_H } else { bar::H };
         let h = match grown {
             Some((i, s)) if i == p.kind => s.1,
