@@ -1075,6 +1075,12 @@ impl App {
             Lang::Auto => sys.polish,
             Lang::En => false,
             Lang::Pl => true,
+            Lang::Zh => false,
+        });
+        smooth_core::i18n::set_chinese(match cfg.general.language {
+            Lang::Auto => sys.chinese,
+            Lang::En | Lang::Pl => false,
+            Lang::Zh => true,
         });
         let dark = match cfg.look.theme {
             Theme::Dark => true,

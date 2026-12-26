@@ -304,7 +304,8 @@ fn island(f: &mut Flow, st: &State, ctx: Ctx, i: Island) {
                     f.sized(&format!("{}%", b.percent), "88%", 12.5, 400, c.dim);
                 }
             });
-            let now = smooth_core::i18n::long_date(day) + ", " + &st.clock(minutes(st.now));
+            let sep = if smooth_core::i18n::chinese() { " " } else { ", " };
+            let now = smooth_core::i18n::long_date(day) + sep + &st.clock(minutes(st.now));
             chunk(f, tr("Home"), now, Act::Toggle(What::Home), &mut |f| {
                 f.text(&format!("{} {}", weekday_short(day.weekday()), day.d), 13.0, 400, c.dim);
                 f.gap(7.0);
@@ -531,7 +532,8 @@ pub fn greeting(st: &State) -> String {
     if name.is_empty() {
         hello.into()
     } else {
-        format!("{hello}, {name}")
+        let sep = if smooth_core::i18n::chinese() { "，" } else { ", " };
+        format!("{hello}{sep}{name}")
     }
 }
 /// The colour of the album cover, if that is wanted and there is one.
@@ -721,7 +723,8 @@ fn pill(f: &mut Flow, st: &State) {
             let w = f.sh.measure(&e.title, 13.0, 600, None).0.min(210.0).ceil() + 1.0;
             f.add(w, |ui, r| ui.text(&e.title, r, 13.0, 600, c.text));
             f.gap(8.0);
-            f.text(&if min > 0 { format!("{} {min} min", tr("in")) } else { tr("now").to_string() }, 12.5, 400, c.dim);
+            let left = if smooth_core::i18n::chinese() { span(min * 60) } else { format!("{min} min") };
+            f.text(&if min > 0 { format!("{} {left}", tr("in")) } else { tr("now").to_string() }, 12.5, 400, c.dim);
             f.gap(18.0);
         }
     }
