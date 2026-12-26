@@ -507,3 +507,4 @@ They wait in the pill for a moment, to be dragged where you need them = Czekają
 6 s = 6 s
 10 s = 10 s
 20 s = 20 s
+Show desktop = Pokaż pulpit

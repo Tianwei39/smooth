@@ -507,3 +507,4 @@ They wait in the pill for a moment, to be dragged where you need them = 它们�
 6 s = 6 秒
 10 s = 10 秒
 20 s = 20 秒
+Show desktop = 显示桌面

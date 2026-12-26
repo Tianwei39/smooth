@@ -135,7 +135,7 @@ fn whole(st: &State, i: Island) -> Option<(String, Act)> {
         Island::Github => w("GitHub"),
         Island::ScreenTime => w("Screen time"),
         Island::Wallpaper => w("Wallpaper"),
-        Island::Status | Island::Apps | Island::Tray => None,
+        Island::Status | Island::Apps | Island::Tray | Island::Desktop => None,
     }
 }
 
@@ -438,6 +438,19 @@ fn island(f: &mut Flow, st: &State, ctx: Ctx, i: Island) {
             });
             f.gap(5.0);
             return;
+        }
+        Island::Desktop => {
+            // The last thing on the right: what the end of the taskbar used to do.
+            f.gap(8.0);
+            let from = f.x;
+            f.icon(g::SCREEN, 15.0, c.text);
+            f.gap(8.0);
+            let r = rect(from, 4.0, f.x - from, f.h - 8.0);
+            if let Some(ui) = &mut f.ui {
+                let s = ui.spot(r, tr("Show desktop"), 16.0, Act::ShowDesktop);
+                s.detail = tr("Show desktop").to_string();
+            }
+            f.gap(4.0);
         }
         _ => {}
     }
