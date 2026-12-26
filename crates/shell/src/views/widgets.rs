@@ -329,7 +329,9 @@ fn plan(ui: &mut Ui, r: Rect, p: &Plan) {
         let v = w.used / 100.0;
         let shown = st.cfg.ai.shown(v);
         let mut t = l.cut_top(20.0);
-        ui.right(&percent(shown), t.cut_right(42.0), 13.0, 600, if v > 0.8 { load_color(&c, v) } else { c.text });
+        let value = if w.text.is_empty() { percent(shown) } else { w.text.clone() };
+        let vw = ui.p.measure(&value, 13.0, 600) + 4.0;
+        ui.right(&value, t.cut_right(vw), 13.0, 600, if v > 0.8 { load_color(&c, v) } else { c.text });
         let left = w.resets_at - now;
         let when = match left {
             _ if w.resets_at == 0 => String::new(),

@@ -393,7 +393,11 @@ fn island(f: &mut Flow, st: &State, ctx: Ctx, i: Island) {
                     f.text(&p.name, 12.5, 400, c.dim);
                     f.gap(5.0);
                 }
-                f.sized(&percent(shown), "88%", 13.0, 600, c.text);
+                if w.text.is_empty() {
+                    f.sized(&percent(shown), "88%", 13.0, 600, c.text);
+                } else {
+                    f.text(&w.text, 13.0, 600, c.text);
+                }
             }
             if !any {
                 f.icon(g::BOLT, 14.0, c.dim);

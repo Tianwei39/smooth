@@ -7,6 +7,8 @@ use serde_json::Value;
 pub struct Window {
     /// What is limited, when it is not simply everything: a model, a feature.
     pub label: String,
+    /// Shown instead of the percentage, when the source writes it down (`"text": "¥12.34"`).
+    pub text: String,
     /// Per cent.
     pub used: f32,
     /// Unix seconds; 0 when nobody said.
@@ -152,7 +154,7 @@ pub fn claude(json: &str, seen: i64) -> Option<Plan> {
     let limits = v.get("rate_limits")?;
     let win = |k: &str, length: i64| {
         let w = limits.get(k)?;
-        Some(Window { label: String::new(), used: num(w, &["used_percentage"])? as f32, resets_at: secs(num(w, &["resets_at"])?), length })
+        Some(Window { label: String::new(), text: String::new(), used: num(w, &["used_percentage"])? as f32, resets_at: secs(num(w, &["resets_at"])?), length })
     };
     let windows: Vec<_> = [win("five_hour", 5 * 3600), win("seven_day", 7 * DAY)].into_iter().flatten().collect();
     (!windows.is_empty()).then(|| Plan { id: "claude".into(), name: "Claude".into(), maker: "Claude".into(), windows, seen, spare: 0 })
@@ -168,7 +170,7 @@ pub fn codex(jsonl: &str, seen: i64) -> Option<Plan> {
             let Some(w) = limits.get(k).filter(|w| w.is_object()) else { continue };
             let long = num(w, &["window_minutes"]).map(|m| length(Some(m))).unwrap_or(if k == "primary" { 5 * 3600 } else { 7 * DAY });
             let resets_at = num(w, &["resets_at", "resetsAt", "reset_at"]).map(secs).or_else(|| num(w, &["resets_in_seconds"]).map(|t| seen + secs(t)))?;
-            windows.push(Window { label: String::new(), used: num(w, &["used_percent", "usedPercent"])? as f32, resets_at, length: long });
+            windows.push(Window { label: String::new(), text: String::new(), used: num(w, &["used_percent", "usedPercent"])? as f32, resets_at, length: long });
         }
         (!windows.is_empty()).then(|| Plan { id: "codex".into(), name: "Codex".into(), maker: "Codex".into(), windows, seen, spare: 0 })
     })
@@ -190,6 +192,7 @@ pub fn t3(json: &str) -> Option<Plan> {
             let label = w.get("label").and_then(Value::as_str).unwrap_or_default();
             Some(Window {
                 label: if ["", "Session", "Weekly", "Monthly", "Overall"].contains(&label) { String::new() } else { label.into() },
+                text: String::new(),
                 used: num(w, &["usedPercent"])? as f32,
                 resets_at: w.get("resetsAt").and_then(moment).unwrap_or(0),
                 length: length(num(w, &["windowDurationMins"])),
@@ -237,6 +240,7 @@ pub fn own(json: &str, from: &str, seen: i64) -> Vec<Plan> {
             let of = num(w, &["of"]).filter(|o| *o > 0.0).unwrap_or(100.0);
             Some(Window {
                 label: w.get("label").and_then(Value::as_str).unwrap_or_default().into(),
+                text: w.get("text").and_then(Value::as_str).unwrap_or_default().into(),
                 used: (num(w, &["used"])? / of * 100.0).clamp(0.0, 100.0) as f32,
                 resets_at: w.get("resets_at").and_then(moment).unwrap_or(0),
                 length: length(num(w, &["minutes"])),
@@ -253,7 +257,7 @@ pub fn own(json: &str, from: &str, seen: i64) -> Vec<Plan> {
 mod tests {
     use super::*;
     fn win(used: f32, resets_at: i64, length: i64) -> Window {
-        Window { label: String::new(), used, resets_at, length }
+        Window { label: String::new(), text: String::new(), used, resets_at, length }
     }
     #[test]
     fn reads_claude() {
