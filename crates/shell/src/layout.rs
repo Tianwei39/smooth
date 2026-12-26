@@ -171,11 +171,12 @@ mod tests {
             for edge in [Edge::Bottom, Edge::Top] {
                 st.cfg.bar.edge = edge;
                 let row = islands(&st, &sh, &mut ctx, None);
-                for (_, from) in &row {
+                // The show-desktop strip sits in the corner, not in the row, and can be wider than the gap.
+                for (_, from) in row.iter().filter(|(i, _)| *i != Island::Desktop) {
                     for size in [(640.0, 740.0), (800.0, 478.0), (384.0, 500.0)] {
                         let r = popover(&st, ctx, *from, size);
                         assert!(r.x >= MARGIN && r.right() <= w - MARGIN && r.y >= MARGIN && r.bottom() <= h - MARGIN, "{r:?} on {w}x{h}");
-                        for (_, island) in &row {
+                        for (_, island) in row.iter().filter(|(i, _)| *i != Island::Desktop) {
                             match edge {
                                 Edge::Bottom => assert!(r.bottom() + 10.0 <= island.y),
                                 Edge::Top => assert!(r.y >= island.bottom() + 10.0),
@@ -209,7 +210,8 @@ mod tests {
             for must in [Island::Pill, Island::Status, Island::Apps] {
                 assert!(v.iter().any(|i| i.0 == must), "{must:?} on {w}");
             }
-            let (first, last) = (v[0].1, v[v.len() - 1].1);
+            let row: Vec<_> = v.iter().filter(|i| i.0 != Island::Desktop).collect();
+            let (first, last) = (row[0].1, row[row.len() - 1].1);
             assert!(first.x >= MARGIN && (first.x - (w - last.right())).abs() <= 1.0, "{first:?} {last:?} on {w}");
         }
     }
